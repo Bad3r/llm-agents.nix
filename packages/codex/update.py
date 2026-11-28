@@ -1,6 +1,3 @@
-#!/usr/bin/env nix
-#! nix shell --inputs-from .# nixpkgs#python3 --command python3
-
 """Update script for codex package.
 
 The package builds the releases of Bad3r/codex, which are upstream releases,

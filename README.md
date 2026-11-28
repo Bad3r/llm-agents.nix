@@ -752,6 +752,7 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 - **Homepage**: https://hermes-agent.nousresearch.com/
 - **Usage**: `nix run github:numtide/llm-agents.nix#hermes-agent -- --help`
 - **Nix**: [packages/hermes-agent/package.nix](packages/hermes-agent/package.nix)
+- **Documentation**: See [packages/hermes-agent/README.md](packages/hermes-agent/README.md) for detailed usage
 
 </details>
 <details>
@@ -1745,16 +1746,6 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 - **Homepage**: https://github.com/MinishLab/semble
 - **Usage**: `nix run github:numtide/llm-agents.nix#semble -- --help`
 - **Nix**: [packages/semble/package.nix](packages/semble/package.nix)
-
-</details>
-<details>
-<summary><strong>tilth</strong> - Tree-sitter-powered code reading CLI and MCP server for AI agents</summary>
-
-- **Source**: source
-- **License**: MIT
-- **Homepage**: https://github.com/jahala/tilth
-- **Usage**: `nix run github:numtide/llm-agents.nix#tilth -- --help`
-- **Nix**: [packages/tilth/package.nix](packages/tilth/package.nix)
 
 </details>
 <details>
