@@ -11,7 +11,7 @@
   withVoice = stdenv.hostPlatform.isLinux;
 }).overrideAttrs
   (old: {
-    passthru = old.passthru // {
+    passthru = (builtins.removeAttrs old.passthru [ "updater" ]) // {
       hideFromDocs = true;
       skipUpdate = true;
     };

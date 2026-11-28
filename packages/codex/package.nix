@@ -20,6 +20,7 @@
   zstd,
   bubblewrap,
   ripgrep,
+  libcap,
   versionCheckHook,
   callPackage,
   mkRustyV8Archive ? callPackage ../../lib/rusty-v8.nix { },
