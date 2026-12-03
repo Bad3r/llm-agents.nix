@@ -1,8 +1,8 @@
 diff --git a/app-server-daemon/src/prepare_install.rs b/app-server-daemon/src/prepare_install.rs
-index ef09b6d..52680f4 100644
+index 31670c3140..b54f2c1722 100644
 --- a/app-server-daemon/src/prepare_install.rs
 +++ b/app-server-daemon/src/prepare_install.rs
-@@ -78,6 +78,8 @@ pub async fn update_from_cli(
+@@ -79,6 +79,8 @@ pub async fn update_from_cli(
      }))
  }
  
@@ -11,30 +11,65 @@ index ef09b6d..52680f4 100644
  #[derive(Clone, Copy, PartialEq, Eq)]
  enum InstallMode {
      Missing,
-@@ -110,9 +112,14 @@ async fn prepare_from_package(
+@@ -104,6 +106,13 @@ async fn prepare_from_package(
+         daemon.managed_codex_bin.starts_with(&previous_root),
+         "daemon package location changed; retry the command"
+     );
++    let current = previous_root.join("current");
++    // Keep the old selection usable until the replacement passes the checks under lock.
++    let previous_link = std::fs::read_link(&current).ok();
++    let refresh_store_link = mode == InstallMode::Missing
++        && previous_link.as_deref().is_some_and(|path| {
++            path.starts_with("@storeDir@") && path != Path::new(NIX_PACKAGE)
++        });
+     if mode == InstallMode::Missing {
+         if previous_root != root
+             || daemon.running_backend_instance(settings).await?.is_some()
+@@ -111,7 +120,8 @@ async fn prepare_from_package(
          {
              return Ok(true);
          }
-+        // Nix: no daemon is running, so drop a link to another or a
-+        // garbage-collected build and select this one below.
-+        if std::fs::read_link(root.join("current")).is_ok_and(|target| {
-+            target.starts_with("@storeDir@") && target != Path::new(NIX_PACKAGE)
-+        }) {
-+            std::fs::remove_file(root.join("current"))?;
-+        }
-         if !matches!(root.join("current").symlink_metadata(), Err(error) if error.kind() == std::io::ErrorKind::NotFound)
--            || ["daemon.pid", "daemon.stderr.log", "daemon-updater.pid", "daemon-updater.stderr.log"]
--                .iter().any(|name| !matches!(home.join("app-server-daemon").join(name).symlink_metadata(), Err(error) if error.kind() == std::io::ErrorKind::NotFound))
+-        if !matches!(root.join("current").symlink_metadata(), Err(error) if error.kind() == std::io::ErrorKind::NotFound)
++        if !refresh_store_link
++            && !matches!(current.symlink_metadata(), Err(error) if error.kind() == std::io::ErrorKind::NotFound)
          {
              daemon.ensure_managed_codex_bin()?;
              return Ok(true);
-@@ -226,7 +233,12 @@ async fn prepare_from_package(
+@@ -128,10 +138,7 @@ async fn prepare_from_package(
+         "app server is running but is not managed by codex app-server daemon"
+     );
+     let selected = managed_install::managed_codex_bin(home);
+-    let current = previous_root.join("current");
+     let previous_release = current.canonicalize().ok();
+-    // Two dangling selections can have different targets even though neither resolves.
+-    let previous_link = std::fs::read_link(&current).ok();
+     let installed = selected.is_file();
+     let selection_unchanged = || {
+         current.canonicalize().ok() == previous_release
+@@ -152,7 +159,7 @@ async fn prepare_from_package(
+         }
+     }
+     anyhow::ensure!(
+-        mode == InstallMode::Replace || (previous_link.is_none() && !installed),
++        mode == InstallMode::Replace || refresh_store_link || (previous_link.is_none() && !installed),
+         "daemon selection changed; retry the command"
+     );
+     let source = source.context(
+@@ -224,7 +231,7 @@ async fn prepare_from_package(
+         managed_install::package_root(home) == previous_root,
+         "daemon package location changed; retry the command"
+     );
+-    if mode == InstallMode::Missing && managed_install::managed_codex_bin(home).is_file() {
++    if mode == InstallMode::Missing && !refresh_store_link && managed_install::managed_codex_bin(home).is_file() {
+         return Ok(true);
+     }
+     anyhow::ensure!(
+@@ -237,7 +244,11 @@ async fn prepare_from_package(
          "daemon running state changed while awaiting confirmation; retry the command"
      );
      let backend = current_backend;
 -    let stable = stable_version(&version).is_some();
-+    // Nix: use the immutable store package in place. It is not a `releases/`
-+    // entry, so the updater never replaces it with an upstream build.
++    // Select the immutable package in place. It has no upstream update channel.
 +    let stable = false;
 +    let (release, name) = (PathBuf::from(NIX_PACKAGE), String::new());
 +    #[cfg(any())]
@@ -42,15 +77,25 @@ index ef09b6d..52680f4 100644
      let releases = root.join("releases");
      std::fs::create_dir_all(&releases)?;
      let stage = tempfile::Builder::new()
-@@ -318,6 +330,7 @@ async fn prepare_from_package(
-         #[cfg(not(windows))]
-         std::fs::rename(stage.path(), &release)?;
+@@ -323,7 +334,8 @@ async fn prepare_from_package(
+         name = format!("local-{alternate}-{target}");
+         release = releases.join(&name);
      }
+-    if !installed {
 +    }
-     let release = release.canonicalize()?;
-     let standalone = home.join("packages/standalone");
-     let canonical_source = source.canonicalize()?;
-@@ -394,6 +407,15 @@ async fn prepare_from_package(
++    if !installed || refresh_store_link {
+         if mode == InstallMode::Replace {
+             crate::update_policy::ensure_allowed(daemon).await?;
+         }
+@@ -368,6 +380,7 @@ async fn prepare_from_package(
+     }
+     #[cfg(windows)]
+     windows::validate_selection(&root)?;
++    #[cfg(any())]
+     if release.try_exists()? {
+         anyhow::ensure!(
+             !release.symlink_metadata()?.file_type().is_symlink()
+@@ -458,6 +471,15 @@ async fn prepare_from_package(
              let link = temporary.path().join("current");
              std::os::unix::fs::symlink(&release, &link)?;
              std::fs::rename(link, root.join("current"))?;
