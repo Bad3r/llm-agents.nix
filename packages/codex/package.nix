@@ -25,6 +25,7 @@
   callPackage,
   mkRustyV8Archive ? callPackage ../../lib/rusty-v8.nix { },
   buildRustPackageCached,
+  cargoDefaultProfileHook,
   # The Bad3r/codex release pin. hashes.json is upstream's pin and is unused.
   versionData ? builtins.fromJSON (builtins.readFile ./fork.json),
   version ? versionData.version,
@@ -149,6 +150,7 @@ buildRustPackageCached (
     ];
 
     nativeBuildInputs = [
+      cargoDefaultProfileHook
       installShellFiles
       pkg-config
       rust-bindgen
@@ -181,6 +183,9 @@ buildRustPackageCached (
       LIBSQLITE3_SYS_USE_PKG_CONFIG = "1";
       RUSTONIG_SYSTEM_LIBONIG = "1";
       ZSTD_SYS_USE_PKG_CONFIG = "1";
+      # Line tables for codex-core/codex-tui push late-stage rustc towards
+      # its ~12 GiB peak.
+      CARGO_PROFILE_RELEASE_DEBUG = "none";
     }
     // lib.optionalAttrs withCodeMode {
       RUSTY_V8_ARCHIVE = librusty_v8;
