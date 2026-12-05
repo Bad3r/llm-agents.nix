@@ -133,6 +133,19 @@ buildRustPackageCached (
     ++ lib.optionals withVoice [
       "--package"
       "codex-voice-host"
+    ]
+    # Building only the shipped binaries skips logs_client.
+    ++ [
+      "--bin"
+      "codex"
+    ]
+    ++ lib.optionals withCodeMode [
+      "--bin"
+      "codex-code-mode-host"
+    ]
+    ++ lib.optionals withVoice [
+      "--bin"
+      "codex-voice-host"
     ];
 
     nativeBuildInputs = [
@@ -223,7 +236,7 @@ buildRustPackageCached (
     # around its executable (#9887).
     postFixup = ''
       mkdir -p $out/libexec/codex/{bin,codex-path,codex-resources}
-      mv $out/bin/codex $out/bin/logs_client $out/libexec/codex/bin/
+      mv $out/bin/codex $out/libexec/codex/bin/
       ${
         if withCodeMode then
           ''
@@ -255,7 +268,6 @@ buildRustPackageCached (
         ln -s ${lib.getExe bubblewrap} $out/libexec/codex/codex-resources/bwrap
       ''}
       ln -s ../libexec/codex/bin/codex $out/bin/codex
-      ln -s ../libexec/codex/bin/logs_client $out/bin/logs_client
     '';
 
     doCheck = false;
