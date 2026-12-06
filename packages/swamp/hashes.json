@@ -1,8 +1,8 @@
 {
-  "version": "20261205.124514.0-sha.337381a5",
+  "version": "20261205.230346.0-sha.08673ddd",
   "hashes": {
-    "x86_64-linux": "sha256-7SUlouy3ndy4s8PHLMVWYOAVb8IGiEN5ktnmlTIM8Ic=",
-    "aarch64-linux": "sha256-+l/fuNq6AxyrxoNadOL14KzPn2ixIWt816U5G4IQ2xg=",
-    "aarch64-darwin": "sha256-RC4dEqXhLeYLD2kPfK1bz/JXIeVh7Ps56Tp/zq/Q6dU="
+    "aarch64-darwin": "sha256-8wIKRnG/EnFeTwSwKFXBoNDcmFcLBeu5wIwNFnEdDTM=",
+    "aarch64-linux": "sha256-3SwqS2ZRwDbZWrYXhqPZ2T7mZ4jsnVpBTvjgxJluk0g=",
+    "x86_64-linux": "sha256-9aXZVWofqZRbz8wwqaxtjWfymiGv9PLiox+2nNOKHxU="
   }
 }
