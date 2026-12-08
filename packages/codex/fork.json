@@ -1,8 +1,8 @@
 {
-  "version": "0.176.0-alpha.33",
+  "version": "0.176.0-alpha.39",
   "revision": 1,
-  "hash": "sha256-WnY8gFHs78kGy5pdsBhUruIzWcMHWy1gz9G4lOp+3qY=",
-  "cargoHash": "sha256-YklAkVnT/OCzPaTunNF1Hb1GZuQZJ1byJRojQBJ7334=",
+  "hash": "sha256-FxjP7cQ1b8ltMz0G/oNuVNMNTXiQy+wxi9qdCJnZHwk=",
+  "cargoHash": "sha256-sX7M+76DRlla0dclp0FbBUAF9j6FcYbc3suA3MaF6R4=",
   "librusty_v8": {
     "version": "152.2.0",
     "profile": "ptrcomp_sandbox_release",
