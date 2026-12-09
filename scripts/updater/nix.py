@@ -164,8 +164,8 @@ def nix_prefetch_url(url: str, *, unpack: bool = False) -> str:
     args.append(url)
 
     result = run_command(args)
-    # nix-prefetch-url emits base32; convert to SRI for hashes.json.
+    # nix-prefetch-url emits base32; convert to SRI for hashes.json. nix-hash
+    # --to-sri works on both Nix and Lix, which lacks `nix hash convert`.
     hash_b32 = result.stdout.strip()
-    convert_args = ["hash", "convert", "--hash-algo", "sha256", hash_b32]
-    convert_result = nix_command(convert_args)
+    convert_result = run_command(["nix-hash", "--to-sri", "--type", "sha256", hash_b32])
     return convert_result.stdout.strip()
