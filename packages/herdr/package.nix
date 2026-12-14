@@ -70,6 +70,12 @@ rustPlatform.buildRustPackage (finalAttrs: {
       --replace-fail '.arg("build")' '.arg("build")
           .arg("-Dcpu=baseline")' \
       --replace-fail '.arg(format!("-Dtarget={zig_target}"))' ""
+
+    # Release, announcement and agent-manifest checks stay off whatever the
+    # config says.
+    substituteInPlace src/app/mod.rs \
+      --replace-fail 'background_updates && !cfg!(debug_assertions)' \
+        'background_updates && !cfg!(debug_assertions) && cfg!(test)'
   ''
   + lib.optionalString stdenv.hostPlatform.isLinux ''
     substituteInPlace src/platform/linux.rs \
