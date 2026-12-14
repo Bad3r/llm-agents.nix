@@ -85,12 +85,16 @@ rustPlatform.buildRustPackage (finalAttrs: {
   dontUseZigCheck = true;
   dontUseZigInstall = true;
 
-  # Release-note clips download from media.herdr.dev on every launch; gate
-  # them on release builds like telemetry, feedback and update checks.
+  # Update checks and usage collection stay off whatever the environment or
+  # settings say. Updates off also stops the release-note clip downloads from
+  # media.herdr.dev at launch.
   postPatch = ''
-    substituteInPlace src/update_notes.rs \
-      --replace-fail 'fn fetch_media(notes: &[Note], manual: bool) {' 'fn fetch_media(notes: &[Note], manual: bool) {
-        if option_env!("HERDR_APP_RELEASE").is_none() { return; }'
+    substituteInPlace src/update.rs \
+      --replace-fail 'env_disables_updates(std::env::var_os("HERDR_APP_NO_UPDATE").as_deref())' \
+        '!cfg!(test) || env_disables_updates(std::env::var_os("HERDR_APP_NO_UPDATE").as_deref())'
+    substituteInPlace src/telemetry.rs \
+      --replace-fail 'if set("DO_NOT_TRACK").is_some_and(truthy) {' \
+        'if !cfg!(test) || set("DO_NOT_TRACK").is_some_and(truthy) {'
   ''
   # Tools with absolute paths are absent in the sandbox.
   + lib.optionalString stdenv.hostPlatform.isDarwin ''
