@@ -50,8 +50,17 @@ rustPlatform.buildRustPackage (finalAttrs: {
   dontUseZigConfigure = true;
   dontUseZigInstall = true;
 
+  # A package-manager core refuses `hc update` before downloading a release
+  # it cannot install.
+  postPatch = ''
+    substituteInPlace crates/herdr-core/src/cli.rs \
+      --replace-fail '// Only when asked: hc never checks for updates on its own.' \
+        'if let Some(manager) = client::installed_by() {
+                return Err(RpcError::new("refused", format!("hc belongs to {}", manager), "update it the way it was installed"));
+            }'
+  ''
   # Tools with absolute paths are absent in the sandbox.
-  postPatch = lib.optionalString stdenv.hostPlatform.isDarwin ''
+  + lib.optionalString stdenv.hostPlatform.isDarwin ''
     substituteInPlace vendor/ghostty/pkg/apple-sdk/native_link.zig \
       --replace-fail '"/usr/bin/xcrun"' '"xcrun"'
     substituteInPlace vendor/ghostty/src/build/GhosttyLibVt.zig \
