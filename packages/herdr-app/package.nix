@@ -89,7 +89,7 @@ rustPlatform.buildRustPackage (finalAttrs: {
   # them on release builds like telemetry, feedback and update checks.
   postPatch = ''
     substituteInPlace src/update_notes.rs \
-      --replace-fail 'fn fetch_media(notes: &[Note]) {' 'fn fetch_media(notes: &[Note]) {
+      --replace-fail 'fn fetch_media(notes: &[Note], manual: bool) {' 'fn fetch_media(notes: &[Note], manual: bool) {
         if option_env!("HERDR_APP_RELEASE").is_none() { return; }'
   ''
   # Tools with absolute paths are absent in the sandbox.
