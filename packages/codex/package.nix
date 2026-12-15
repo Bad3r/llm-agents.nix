@@ -45,6 +45,10 @@
   withCodeMode ? true,
   # Realtime voice through codex-voice-host and GStreamer.
   withVoice ? false,
+  # CPU level to compile Rust and C code for (rustc -C target-cpu, cc -march).
+  # Both the build machine and the machine running codex need this level.
+  # Set to null for the generic platform baseline.
+  targetCpu ? if stdenv.hostPlatform.isx86_64 then "x86-64-v3" else null,
 }:
 
 assert lib.assertMsg (
@@ -186,6 +190,10 @@ buildRustPackageCached (
       # Line tables for codex-core/codex-tui push late-stage rustc towards
       # its ~12 GiB peak.
       CARGO_PROFILE_RELEASE_DEBUG = "none";
+    }
+    // lib.optionalAttrs (targetCpu != null) {
+      NIX_RUSTFLAGS = "-C target-cpu=${targetCpu}";
+      NIX_CFLAGS_COMPILE = "-march=${targetCpu}";
     }
     // lib.optionalAttrs withCodeMode {
       RUSTY_V8_ARCHIVE = librusty_v8;
