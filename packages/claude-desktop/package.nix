@@ -78,6 +78,10 @@
 
   # Supplied by nixpkgs forks that package it; see its meta.longDescription.
   gbm-zygote-preload ? null,
+
+  # Maps the Linux app derivation to the one the FHS env runs, e.g. to replace
+  # files under lib/claude-desktop/resources.
+  overrideUnwrapped ? lib.id,
 }:
 
 let
@@ -181,7 +185,8 @@ let
     mainProgram = "claude-desktop";
   };
 
-  unwrapped = stdenvNoCC.mkDerivation {
+  unwrapped = overrideUnwrapped baseUnwrapped;
+  baseUnwrapped = stdenvNoCC.mkDerivation {
     inherit
       pname
       version
