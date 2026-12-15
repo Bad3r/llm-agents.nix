@@ -64,6 +64,14 @@ jobs:
           sudo systemctl set-property --runtime nix-daemon.service MemoryHigh=12G
           free -h
           df -h /
+      # packages/codex compiles for x86-64-v3 on x86_64, and the build runs
+      # its build scripts and the binary itself.
+      - name: Check runner CPU level
+        run: |
+          if ! /lib64/ld-linux-x86-64.so.2 --help | grep -q 'x86-64-v3 (supported'; then
+            echo "::error::runner CPU lacks x86-64-v3: $(grep -m1 'model name' /proc/cpuinfo)"
+            exit 1
+          fi
       - name: Build codex
         id: build
         # codex-voice, the variant Bad3r/nixos installs. That flake's
