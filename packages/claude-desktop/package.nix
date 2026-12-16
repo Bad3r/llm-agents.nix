@@ -9,6 +9,7 @@
   bintools,
   copyDesktopItems,
   makeDesktopItem,
+  python3,
   unzip,
   codesignCheckHook,
   mkCodesignCheck,
@@ -200,6 +201,7 @@ let
       formatelf
       copyDesktopItems
       makeWrapper
+      python3
     ];
 
     buildInputs = [
@@ -266,6 +268,9 @@ let
       cp -a usr/lib/claude-desktop $out/lib/claude-desktop
       cp -a usr/share/icons $out/share/icons
       cp -a usr/share/doc $out/share/doc
+
+      # See patch-asar.py: keep the launching environment's PATH.
+      python3 ${./patch-asar.py} "$out/lib/claude-desktop/resources/app.asar"
 
       # autoPatchelfHook sets the interpreter and RUNPATHs. The wrapper only adds
       # the app dir (so the bundled GL/Vulkan libs find each other), xdg-utils on
