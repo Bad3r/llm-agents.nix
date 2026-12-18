@@ -2,7 +2,7 @@
   "version": "0.180.0-alpha.5",
   "revision": 1,
   "hash": "sha256-SuOGplVUFFC+S1nTMQmsQVkivars5ajqBnjgDMmIYkg=",
-  "cargoHash": "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+  "cargoHash": "sha256-cKc2LFbtHXyx7X9bKsVrurEDhlqYJI0sPEcUk6Uuo98=",
   "librusty_v8": {
     "version": "152.2.0",
     "profile": "ptrcomp_sandbox_release",
