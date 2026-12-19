@@ -168,10 +168,10 @@ stdenv.mkDerivation {
   # makeShellWrapper, because --add-flags expands shell variables.
   postFixup = lib.optionalString stdenv.hostPlatform.isLinux (
     ''
-      makeShellWrapper $out/share/antigravity/antigravity $out/bin/antigravity \
+      makeShellWrapper $out/share/antigravity/antigravity-app $out/bin/antigravity \
         "''${gappsWrapperArgs[@]}" ${
           lib.optionalString (gbm-zygote-preload != null)
-            "--prefix LD_PRELOAD : ${gbm-zygote-preload}/lib/gbm-zygote-preload.so --set GBM_ZYGOTE_PRELOAD_EXE $out/share/antigravity/antigravity"
+            "--prefix LD_PRELOAD : ${gbm-zygote-preload}/lib/gbm-zygote-preload.so --set GBM_ZYGOTE_PRELOAD_EXE $out/share/antigravity/antigravity-app"
         }
     ''
     + lib.optionalString (languageServerFlags != [ ]) ''
