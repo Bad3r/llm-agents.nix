@@ -198,7 +198,6 @@ rustPlatform.buildRustPackage (finalAttrs: {
   '';
 
   passthru.category = "Workflow & Project Management";
-  passthru.updateOnNixbot = true;
 
   meta = with lib; {
     description = "Herdr desktop app for terminals and coding agents";
