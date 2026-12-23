@@ -180,16 +180,6 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
-<summary><strong>cursor-agent</strong> - Cursor Agent - CLI tool for Cursor AI code editor</summary>
-
-- **Source**: binary
-- **License**: unfree
-- **Homepage**: https://cursor.com/
-- **Usage**: `nix run github:numtide/llm-agents.nix#cursor-agent -- --help`
-- **Nix**: [packages/cursor-agent/package.nix](packages/cursor-agent/package.nix)
-
-</details>
-<details>
 <summary><strong>droid</strong> - Factory AI's Droid - AI-powered development agent for your terminal</summary>
 
 - **Source**: binary
@@ -285,7 +275,7 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 - **Source**: binary
 - **License**: unfree
-- **Homepage**: https://x.ai
+- **Homepage**: https://grok.com/product/build
 - **Usage**: `nix run github:numtide/llm-agents.nix#grok -- --help`
 - **Nix**: [packages/grok/package.nix](packages/grok/package.nix)
 
@@ -2216,6 +2206,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 - **Homepage**: https://github.com/microsoft/tui-test
 - **Usage**: `nix run github:numtide/llm-agents.nix#tui-test -- --help`
 - **Nix**: [packages/tui-test/package.nix](packages/tui-test/package.nix)
+
+</details>
+<details>
+<summary><strong>waggle</strong> - Share artifacts between coding agents using short references</summary>
+
+- **Source**: source
+- **License**: MIT / Apache-2.0
+- **Homepage**: https://github.com/modiqo/waggle
+- **Usage**: `nix run github:numtide/llm-agents.nix#waggle -- --help`
+- **Nix**: [packages/waggle/package.nix](packages/waggle/package.nix)
 
 </details>
 <!-- END GENERATED PACKAGE DOCS -->
