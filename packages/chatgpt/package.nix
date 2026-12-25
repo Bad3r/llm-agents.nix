@@ -17,6 +17,8 @@
   withQt ? false,
   chatgpt-unwrapped ? callPackage ./unwrapped.nix { inherit withQt; },
   commandLineArgs ? "",
+  # Pin an external CLI even when the login session still exports an older path.
+  codexCliPath ? null,
   # Supplied by nixpkgs forks that package it; see its meta.longDescription.
   gbm-zygote-preload ? null,
 }:
@@ -57,6 +59,9 @@ stdenvNoCC.mkDerivation {
 
     mkdir -p "$out/bin"
     makeShellWrapper ${executable} "$out/bin/chatgpt" \
+      ${
+        lib.optionalString (codexCliPath != null) "--set CODEX_CLI_PATH ${lib.escapeShellArg codexCliPath}"
+      } \
       ${lib.optionalString stdenv.hostPlatform.isLinux "--run '. ${patchRuntime}' --set-default DOTNET_SYSTEM_GLOBALIZATION_INVARIANT 1"} \
       ${
         lib.optionalString (stdenv.hostPlatform.isLinux && gbm-zygote-preload != null)

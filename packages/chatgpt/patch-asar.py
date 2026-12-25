@@ -60,15 +60,38 @@ COPY_EXECUTOR_PLUGIN_WRITABLE = re.compile(
 )
 
 
-def _find_one(pattern: re.Pattern[bytes], data: bytes) -> re.Match[bytes]:
+# Both app-server launchers mark a resolved external CLI as "override".
+# Drop the desktop's credential rollout from its config array in that case.
+# Explicit CLI arguments stay intact. The Windows sandbox flag is always false
+# on Linux, so its initializer provides space for the filter.
+APP_SERVER = re.compile(
+    rb',(?P<flag>[\w$]+)="win32"===process\.platform&&"local"===[\w$]+\.hostConfig\.kind'
+    rb'&&"override"!==(?P<cli>[\w$]+)\.source&&null!=(?P<dir>[\w$]+)'
+    rb'&&(?P=cli)\.executablePath===\(0,[\w$]+\.join\)\((?P=dir),"codex\.exe"\),'
+    rb"(?=.{0,3500}?\.\.\.(?P=cli)\.args,\.\.\.[\w$]+,\.\.\.(?P<config>[\w$]+)\.flatMap\()"
+)
+
+
+def _external_cli_auth(m: re.Match[bytes]) -> bytes:
+    return m.expand(
+        rb',\g<flag>=!1;if("override"===\g<cli>.source)'
+        rb'\g<config>=\g<config>.filter(x=>x!=="features.secret_auth_storage=true");let '
+    )
+
+
+def _find_matches(
+    pattern: re.Pattern[bytes], data: bytes, expected: int
+) -> list[re.Match[bytes]]:
     matches = list(pattern.finditer(data))
-    if len(matches) != 1:
-        sys.exit(f"expected 1 match for {pattern.pattern[:60]!r}, got {len(matches)}")
-    return matches[0]
+    if len(matches) != expected:
+        sys.exit(
+            f"expected {expected} matches for {pattern.pattern[:60]!r}, got {len(matches)}"
+        )
+    return matches
 
 
 def _copy_executor_plugin_writable(m: re.Match[bytes]) -> bytes:
-    exec_ = _find_one(COPY_PLUGINS_WRITABLE, m.string)["exec"]
+    exec_ = _find_matches(COPY_PLUGINS_WRITABLE, m.string, 1)[0]["exec"]
     server, dst = m["server"], m["dst"]
     return (
         m["cp"]
@@ -88,11 +111,12 @@ def _copy_executor_plugin_writable(m: re.Match[bytes]) -> bytes:
     )
 
 
-PATCHES: list[tuple[re.Pattern[bytes], Callable[[re.Match[bytes]], bytes]]] = [
-    SKIP_PROCESS_REPORT,
+PATCHES: list[tuple[re.Pattern[bytes], Callable[[re.Match[bytes]], bytes], int]] = [
+    (*SKIP_PROCESS_REPORT, 1),
     # Runs before COPY_PLUGINS_WRITABLE rewrites the function it reads exec from.
-    (COPY_EXECUTOR_PLUGIN_WRITABLE, _copy_executor_plugin_writable),
-    (COPY_PLUGINS_WRITABLE, _copy_writable),
+    (COPY_EXECUTOR_PLUGIN_WRITABLE, _copy_executor_plugin_writable, 1),
+    (COPY_PLUGINS_WRITABLE, _copy_writable, 1),
+    (APP_SERVER, _external_cli_auth, 2),
 ]
 
 
@@ -104,15 +128,18 @@ def main() -> None:
     asar: Path = args.asar
 
     data = asar.read_bytes()
-    for pattern, build in PATCHES:
-        m = _find_one(pattern, data)
-        original = m.group(0)
-        replacement = build(m)
-        if len(replacement) > len(original):
-            sys.exit(f"replacement longer than original: {replacement[:60]!r}...")
-        data = (
-            data[: m.start()] + replacement.ljust(len(original), b" ") + data[m.end() :]
-        )
+    _find_matches(re.compile(rb'\["features\.secret_auth_storage=true"\]'), data, 1)
+    for pattern, build, expected in PATCHES:
+        for m in _find_matches(pattern, data, expected):
+            original = m.group(0)
+            replacement = build(m)
+            if len(replacement) > len(original):
+                sys.exit(f"replacement longer than original: {replacement[:60]!r}...")
+            data = (
+                data[: m.start()]
+                + replacement.ljust(len(original), b" ")
+                + data[m.end() :]
+            )
     asar.write_bytes(data)
 
 
