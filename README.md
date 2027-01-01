@@ -351,6 +351,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>kimi-code-desktop</strong> - Desktop interface for Kimi Code's agentic coding workflows</summary>
+
+- **Source**: binary
+- **License**: unfree
+- **Homepage**: https://www.kimi.com/code
+- **Usage**: `nix run github:numtide/llm-agents.nix#kimi-code-desktop -- --help`
+- **Nix**: [packages/kimi-code-desktop/package.nix](packages/kimi-code-desktop/package.nix)
+
+</details>
+<details>
 <summary><strong>letta-code</strong> - Memory-first coding agent that learns and evolves across sessions</summary>
 
 - **Source**: bytecode
@@ -378,6 +388,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 - **Homepage**: https://github.com/XiaomiMiMo/MiMo-Code
 - **Usage**: `nix run github:numtide/llm-agents.nix#mimo-code -- --help`
 - **Nix**: [packages/mimo-code/package.nix](packages/mimo-code/package.nix)
+
+</details>
+<details>
+<summary><strong>mini-swe-agent</strong> - Minimal AI software engineering agent that uses only bash</summary>
+
+- **Source**: source
+- **License**: MIT
+- **Homepage**: https://mini-swe-agent.com
+- **Usage**: `nix run github:numtide/llm-agents.nix#mini-swe-agent -- --help`
+- **Nix**: [packages/mini-swe-agent/package.nix](packages/mini-swe-agent/package.nix)
 
 </details>
 <details>
@@ -562,6 +582,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>pi-bolt</strong> - Pi, the coding agent, compiled ahead of time to one native executable</summary>
+
+- **Source**: binary
+- **License**: MIT
+- **Homepage**: https://github.com/opensec-git/Pi-Bolt
+- **Usage**: `nix run github:numtide/llm-agents.nix#pi-bolt -- --help`
+- **Nix**: [packages/pi-bolt/package.nix](packages/pi-bolt/package.nix)
+
+</details>
+<details>
 <summary><strong>pool</strong> - Poolside's coding agent</summary>
 
 - **Source**: binary
@@ -639,6 +669,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 - **Homepage**: https://t3.codes
 - **Usage**: `nix run github:numtide/llm-agents.nix#t3code-desktop -- --help`
 - **Nix**: [packages/t3code-desktop/package.nix](packages/t3code-desktop/package.nix)
+
+</details>
+<details>
+<summary><strong>ultimate</strong> - Local coding agent with a web UI that builds itself while it runs, on Pi Durable</summary>
+
+- **Source**: source
+- **License**: MIT
+- **Homepage**: https://github.com/HazAT/ultimate
+- **Usage**: `nix run github:numtide/llm-agents.nix#ultimate -- --help`
+- **Nix**: [packages/ultimate/package.nix](packages/ultimate/package.nix)
 
 </details>
 <details>
@@ -826,6 +866,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>learnharness</strong> - AI tutor with adaptive lessons, practice, and a persistent knowledge graph</summary>
+
+- **Source**: binary
+- **License**: AGPL-3.0-only
+- **Homepage**: https://learnharness.ai
+- **Usage**: `nix run github:numtide/llm-agents.nix#learnharness -- --help`
+- **Nix**: [packages/learnharness/package.nix](packages/learnharness/package.nix)
+
+</details>
+<details>
 <summary><strong>localgpt</strong> - Local AI assistant with persistent markdown memory, autonomous tasks, and semantic search</summary>
 
 - **Source**: source
@@ -893,6 +943,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 - **Homepage**: https://afjcjsbx.github.io/picoclaw/
 - **Usage**: `nix run github:numtide/llm-agents.nix#picoclaw -- --help`
 - **Nix**: [packages/picoclaw/package.nix](packages/picoclaw/package.nix)
+
+</details>
+<details>
+<summary><strong>proton-lumo</strong> - Desktop app for Lumo, Proton's AI assistant</summary>
+
+- **Source**: source
+- **License**: GPL-3.0-only
+- **Homepage**: https://proton.me/lumo
+- **Usage**: `nix run github:numtide/llm-agents.nix#proton-lumo -- --help`
+- **Nix**: [packages/proton-lumo/package.nix](packages/proton-lumo/package.nix)
 
 </details>
 <details>
@@ -1363,7 +1423,7 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 - **Source**: source
 - **License**: MIT
-- **Homepage**: https://github.com/devswha/ovis
+- **Homepage**: https://github.com/ovis-sh/ovis
 - **Usage**: `nix run github:numtide/llm-agents.nix#ovis -- --help`
 - **Nix**: [packages/ovis/package.nix](packages/ovis/package.nix)
 
@@ -2008,6 +2068,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 
 </details>
 <details>
+<summary><strong>gguf-radar</strong> - Scanner for hidden malware and poisoned chat templates in LLM model files</summary>
+
+- **Source**: source
+- **License**: MIT
+- **Homepage**: https://github.com/Root0ne/gguf-radar
+- **Usage**: `nix run github:numtide/llm-agents.nix#gguf-radar -- --help`
+- **Nix**: [packages/gguf-radar/package.nix](packages/gguf-radar/package.nix)
+
+</details>
+<details>
 <summary><strong>git-ai</strong> - Git extension for tracking AI-generated code in repositories</summary>
 
 - **Source**: source
@@ -2035,6 +2105,16 @@ Nix packages for AI coding agents and development tools. Automatically updated d
 - **Homepage**: https://github.com/slopus/happy
 - **Usage**: `nix run github:numtide/llm-agents.nix#happy-coder -- --help`
 - **Nix**: [packages/happy-coder/package.nix](packages/happy-coder/package.nix)
+
+</details>
+<details>
+<summary><strong>higgsfield-cli</strong> - Generate images, videos, audio and 3D assets with Higgsfield AI from the terminal</summary>
+
+- **Source**: binary
+- **License**: MIT
+- **Homepage**: https://github.com/higgsfield-ai/cli
+- **Usage**: `nix run github:numtide/llm-agents.nix#higgsfield-cli -- --help`
+- **Nix**: [packages/higgsfield-cli/package.nix](packages/higgsfield-cli/package.nix)
 
 </details>
 <details>
