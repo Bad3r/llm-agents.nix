@@ -35,6 +35,7 @@ let
     messaging = [
       "slack_bolt"
       "discord"
+      "davey"
       "telegram.ext"
     ];
     matrix = [

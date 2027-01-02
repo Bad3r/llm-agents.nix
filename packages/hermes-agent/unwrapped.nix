@@ -428,6 +428,50 @@ let
         ];
       });
 
+  # Not in nixpkgs yet: https://github.com/NixOS/nixpkgs/pull/507646
+  davey = python3.pkgs.buildPythonPackage rec {
+    pname = "davey";
+    version = "0.1.7";
+    pyproject = true;
+
+    src = fetchPypi {
+      inherit pname version;
+      hash = "sha256-Daxoxrqhy/0QSLh1JtKckYT+t9gXX13CQd80jEMHqMA=";
+    };
+
+    cargoDeps = rustPlatform.fetchCargoVendor {
+      inherit pname version src;
+      hash = "sha256-3xgP0lZ/dhPOnGIjuYdXROvJogtHBuqAmqEKMWQ8YYo=";
+    };
+
+    nativeBuildInputs = [
+      rustPlatform.cargoSetupHook
+      rustPlatform.maturinBuildHook
+    ];
+
+    pythonImportsCheck = [ "davey" ];
+
+    meta = {
+      description = "Python bindings for Discord's audio and video end-to-end encryption protocol";
+      homepage = "https://github.com/Snazzah/davey";
+      license = lib.licenses.mit;
+      sourceProvenance = with lib.sourceTypes; [ fromSource ];
+      platforms = lib.platforms.unix;
+    };
+  };
+
+  # Discord closes voice connections without end-to-end encryption, which
+  # discord.py supports since 2.7. Drop this once nixpkgs has both:
+  # https://github.com/NixOS/nixpkgs/pull/563007
+  discordpy' = python3.pkgs.discordpy.overridePythonAttrs (old: {
+    version = "2.7.1";
+    src = old.src.override {
+      tag = "v2.7.1";
+      hash = "sha256-WH1HgzJ2pVyxX0/6j8XsBQcEeR88bBrNrOtQOC8ZCWE=";
+    };
+    dependencies = old.dependencies ++ [ davey ];
+  });
+
   # Upstream pins agent-client-protocol==0.9.0; nixpkgs' 0.11.x regenerated the
   # ACP schema and dropped ModelInfo/SetSessionModelResponse/SessionModelState,
   # which acp_adapter still imports, so hermes-acp fails at startup (#7650).
@@ -468,7 +512,7 @@ let
     ++ lib.optionals stdenv.hostPlatform.isLinux [ faster-whisper ];
     messaging = [
       python-telegram-bot
-      discordpy
+      discordpy'
       aiohttp
       brotlicffi
       slack-bolt'
